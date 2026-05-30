@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Grade 9 Math Masters Quiz | International Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fc 0%, #d9e4f0 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main quiz container */
+        .quiz-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* header */
+        .quiz-header {
+            background: #1e2a5e;
+            color: white;
+            padding: 1.2rem 2rem;
+            text-align: center;
+        }
+        .quiz-header h1 {
+            font-size: 1.7rem;
+            letter-spacing: -0.3px;
+        }
+        .quiz-header p {
+            font-size: 1rem;
+            opacity: 0.85;
+            margin-top: 6px;
+        }
+
+        /* two column layout: question numbers sidebar + main question area */
+        .quiz-main-layout {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* left sidebar: question grid */
+        .question-nav {
+            background: #f8fafd;
+            width: 260px;
+            border-right: 1px solid #dce3ec;
+            padding: 1.5rem 1rem;
+            flex-shrink: 0;
+        }
+        .question-nav h3 {
+            font-size: 1rem;
+            color: #1e2a5e;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            border-left: 4px solid #3b82f6;
+            padding-left: 12px;
+        }
+        .q-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px 8px;
+        }
+        .q-btn {
+            background: #eef2f7;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 0;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1f2a44;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .q-btn.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 8px rgba(59,130,246,0.3);
+        }
+        .q-btn.answered {
+            background: #10b981;
+            color: white;
+        }
+        .q-btn.answered.active {
+            background: #0b5e42;
+        }
+        .q-btn:hover {
+            background: #cbdffa;
+            transform: scale(0.97);
+        }
+
+        /* right content area */
+        .question-area {
+            flex: 1;
+            padding: 1.8rem 2rem;
+            background: white;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+            background: #f1f5f9;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 0.7rem 1rem;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .option input {
+            width: 20px;
+            height: 20px;
+            accent-color: #3b82f6;
+            cursor: pointer;
+        }
+        .option label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* correction feedback */
+        .correction-box {
+            background: #fef9e6;
+            border-left: 6px solid #f59e0b;
+            padding: 1rem 1.2rem;
+            border-radius: 1rem;
+            margin: 1.2rem 0 1rem;
+            font-size: 0.95rem;
+            color: #2d3e50;
+        }
+        .correction-box strong {
+            color: #b45309;
+        }
+
+        /* navigation buttons */
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        .nav-btn, .submit-btn {
+            background: #eef2ff;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+        }
+        .nav-btn:hover {
+            background: #cbd5e1;
+        }
+        .submit-btn {
+            background: #1e2a5e;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .submit-btn:hover {
+            background: #0f3b7a;
+            transform: scale(1.02);
+        }
+
+        /* score sheet at end */
+        .score-sheet {
+            background: #f0f9ff;
+            border-top: 3px solid #3b82f6;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+        }
+        .score-details {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 1rem;
+            color: #4b5563;
+        }
+
+        @media (max-width: 760px) {
+            .question-nav {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #dce3ec;
+            }
+            .quiz-main-layout {
+                flex-direction: column;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>📐 Grade 9 Math Olympiad Prep</h1>
+        <p>Algebra | Trigonometry | Geometry | Indices | Variation | 40 MCQs</p>
+    </div>
+    <div class="quiz-main-layout">
+        <!-- Question Sidebar -->
+        <div class="question-nav">
+            <h3>📌 Question Bank</h3>
+            <div class="q-grid" id="questionGrid"></div>
+            <p style="font-size: 12px; margin-top: 12px; color:#4b5563;">✅ green = answered</p>
+        </div>
+        <!-- Dynamic Question Panel -->
+        <div class="question-area" id="questionArea">
+            <!-- rendered via js -->
+        </div>
+    </div>
+    <footer>© International Challenge Bank • 40 mixed topics • Check corrections instantly</footer>
+</div>
+
+<script>
+    // ---------- 40 carefully crafted questions: algebra, fractions, sohcahtoa, rational/irrational, simultaneous, linear, indices, angles, inequalities, variation, polynomials, binomials.
+    const questions = [
+        { text: "Simplify: 3(2x - 4) + 2(5 - x)", options: ["4x - 2", "4x + 2", "6x - 2", "5x - 2"], correct: 0, explanation: "3(2x-4)=6x-12, 2(5-x)=10-2x, sum = 4x-2." },
+        { text: "Factor completely: x² - 7x + 12", options: ["(x-3)(x-4)", "(x+3)(x+4)", "(x-6)(x-2)", "(x-12)(x+1)"], correct: 0, explanation: "Factors of 12 that sum to -7: -3 and -4 => (x-3)(x-4)." },
+        { text: "Simplify: \\frac{2x}{3} + \\frac{x-1}{2}", options: ["\\frac{7x-3}{6}", "\\frac{4x+3}{6}", "\\frac{3x-1}{5}", "\\frac{5x-2}{6}"], correct: 0, explanation: "LCM 6: (4x + 3x -3)/6 = (7x-3)/6." },
+        { text: "In right triangle ABC, angle B=90°, AB=3, BC=4. Find sin A.", options: ["4/5", "3/5", "3/4", "5/3"], correct: 0, explanation: "Hypotenuse AC = 5, sin A = opposite/hyp = BC/AC = 4/5." },
+        { text: "Which number is irrational?", options: ["√16", "π/2", "0.3333", "22/7"], correct: 1, explanation: "π/2 is irrational because π is irrational, others rational." },
+        { text: "Solve simultaneously: 2x + y = 7, x - y = 2", options: ["x=3, y=1", "x=2, y=3", "x=4, y=-1", "x=1, y=5"], correct: 0, explanation: "Add: 3x=9 => x=3, then y=7-6=1." },
+        { text: "Solve linear equation: 5(x-2) = 3x + 4", options: ["x=7", "x=3", "x=5", "x=9"], correct: 0, explanation: "5x-10=3x+4 => 2x=14 => x=7." },
+        { text: "Simplify (a³b²)⁴", options: ["a¹²b⁸", "a⁷b⁶", "a¹²b⁶", "a⁷b⁸"], correct: 0, explanation: "Power of power: multiply exponents: a^(3*4)b^(2*4)=a¹²b⁸." },
+        { text: "The angle of elevation of a tower top from 40m away is 30°. Height of tower?", options: ["40/√3 m", "40√3 m", "20 m", "80 m"], correct: 0, explanation: "tan30° = h/40 => h = 40/√3." },
+        { text: "Solve inequality: 3 - 2x ≤ 7", options: ["x ≥ -2", "x ≤ -2", "x ≥ 2", "x ≤ 2"], correct: 0, explanation: "-2x ≤ 4 => x ≥ -2 (flip sign)." },
+        { text: "If y varies directly as x and y=12 when x=3, find y when x=7", options: ["28", "21", "24", "36"], correct: 0, explanation: "k=12/3=4 => y=4*7=28." },
+        { text: "Expand and simplify: (2x+3)(x-5)", options: ["2x² -7x -15", "2x² +7x -15", "2x² -13x -15", "2x²+13x-15"], correct: 0, explanation: "2x*x=2x², 2x*(-5)=-10x, 3*x=3x, 3*(-5)=-15 => 2x² -7x -15." },
+        { text: "Factor: 4x² - 25", options: ["(2x-5)(2x+5)", "(4x-5)(x+5)", "(2x-5)²", "(x-5)(4x+5)"], correct: 0, explanation: "Difference of squares: (2x)² - 5² = (2x-5)(2x+5)." },
+        { text: "Simplify: \\frac{x^2 - 9}{x+3} (x ≠ -3)", options: ["x-3", "x+3", "x-9", "x+9"], correct: 0, explanation: "x²-9 = (x-3)(x+3), cancel (x+3) gives x-3." },
+        { text: "tanθ = 3/4, find cosθ", options: ["4/5", "3/5", "5/4", "4/3"], correct: 0, explanation: "opp=3, adj=4 => hyp=5 => cosθ = adj/hyp = 4/5." },
+        { text: "Which is rational? √0.04", options: ["0.2", "√2", "π", "√0.4"], correct: 0, explanation: "√0.04 = 0.2 = 1/5 rational." },
+        { text: "Solve: 3/(x-2) = 2/(x+1)", options: ["x = -7", "x = 7", "x = -1", "x=2"], correct: 0, explanation: "Cross: 3(x+1)=2(x-2) => 3x+3=2x-4 => x=-7." },
+        { text: "The angle of depression from a 50m cliff to a boat is 15°. How far is boat from cliff base?", options: ["50/tan15°", "50 tan15°", "50 sin15°", "50 cos15°"], correct: 0, explanation: "tan15° = opp/adj = 50/d => d = 50/tan15°." },
+        { text: "Simplify: 2√8 + 3√18", options: ["13√2", "5√2", "10√2", "7√2"], correct: 0, explanation: "2√8=4√2, 3√18=9√2 => total 13√2." },
+        { text: "If x varies inversely with y, and x=10 when y=4, find x when y=8", options: ["5", "20", "2.5", "40"], correct: 0, explanation: "xy = k => k=40 => x=40/8=5." },
+        { text: "Factor: 6x² - 11x - 10", options: ["(3x+2)(2x-5)", "(3x-2)(2x+5)", "(6x+5)(x-2)", "(2x+5)(3x-2)"], correct: 0, explanation: "6x² -11x -10 = (3x+2)(2x-5)." },
+        { text: "Solve 2^(x+1) = 16", options: ["3", "4", "5", "2"], correct: 0, explanation: "16=2^4 => x+1=4 => x=3." },
+        { text: "Simultaneous: 3x - 2y = 5, 4x + y = 14", options: ["x=3, y=2", "x=2, y=3", "x=4, y=3.5", "x=1, y=-1"], correct: 0, explanation: "From second y=14-4x, substitute: 3x-2(14-4x)=5 => 3x-28+8x=5 => 11x=33 => x=3, y=2." },
+        { text: "Binomial expansion: (x+2)²", options: ["x²+4x+4", "x²+2x+4", "x²+4", "x²+2x+2"], correct: 0, explanation: "(x+2)² = x²+4x+4." },
+        { text: "Factor polynomial: x³ - 4x", options: ["x(x-2)(x+2)", "x(x²-4)", "x(x-4)", "x²(x-4)"], correct: 0, explanation: "x(x²-4)=x(x-2)(x+2)." },
+        { text: "Simplify: (a^3 b^{-2}) / (a^{-1} b^4)", options: ["a^4 b^{-6}", "a^2 b^{-6}", "a^4 b^6", "a^2 b^2"], correct: 0, explanation: "a^(3-(-1)) = a^4, b^(-2-4)=b^{-6} => a^4 b^{-6}." },
+        { text: "If sinθ = 12/13, find cosθ", options: ["5/13", "13/5", "12/5", "5/12"], correct: 0, explanation: "cosθ = √(1 - (144/169)) = √(25/169)=5/13." },
+        { text: "Solve inequality: 2x + 5 > 1 - x", options: ["x > -4/3", "x < -4/3", "x > -2", "x > 2"], correct: 0, explanation: "3x > -4 => x > -4/3." },
+        { text: "Angle of elevation from point 100m away to top of building is 45°. Height?", options: ["100 m", "50 m", "100√2 m", "50√2 m"], correct: 0, explanation: "tan45° = h/100 => h=100m." },
+        { text: "Which is rational? 0.1010010001...", options: ["none (irrational)", "0.1010010001", "√9", "π"], correct: 2, explanation: "√9 = 3 rational, the repeating pattern is irrational." },
+        { text: "Simplify: (2x²y³)³", options: ["8x⁶y⁹", "8x⁵y⁶", "6x⁶y⁹", "2x⁶y⁹"], correct: 0, explanation: "2³=8, x^(2*3)=x⁶, y^(3*3)=y⁹." },
+        { text: "Factor: 3x² - 27", options: ["3(x-3)(x+3)", "3(x-9)(x+9)", "(3x-9)(x+3)", "3(x²-9)"], correct: 0, explanation: "3(x²-9)=3(x-3)(x+3)." },
+        { text: "If 5^x = 125, what is x?", options: ["3", "5", "2", "4"], correct: 0, explanation: "125=5^3 => x=3." },
+        { text: "Solve linear: 2(3x-1) = 4x+10", options: ["x=6", "x=4", "x=8", "x=3"], correct: 0, explanation: "6x-2=4x+10 => 2x=12 => x=6." },
+        { text: "Simplify: \\frac{4a^2 b}{2a b^3}", options: ["\\frac{2a}{b^2}", "\\frac{2a^2}{b^2}", "2ab^2", "\\frac{2}{ab^2}"], correct: 0, explanation: "(4/2)=2, a^(2-1)=a, b^(1-3)=b^{-2} => 2a/b²." },
+        { text: "Angle of depression 30° from 60m lighthouse to boat. Distance of boat from base?", options: ["60√3 m", "60/√3 m", "120 m", "30 m"], correct: 0, explanation: "tan30° = 60/d => d = 60/tan30° = 60√3 m." },
+        { text: "Inequality: -3x + 7 ≥ 22", options: ["x ≤ -5", "x ≥ -5", "x ≤ 5", "x ≥ 5"], correct: 0, explanation: "-3x ≥ 15 => x ≤ -5." },
+        { text: "If y varies jointly as x and z, and y=30 when x=2 and z=5, find y when x=3,z=4", options: ["36", "24", "48", "30"], correct: 0, explanation: "y = kxz => 30=k(2)(5) => k=3 => y=3*3*4=36." },
+        { text: "Polynomial division: (x²+5x+6) ÷ (x+2)", options: ["x+3", "x+2", "x-3", "x-2"], correct: 0, explanation: "(x+2)(x+3) = x²+5x+6, quotient x+3." },
+        { text: "Evaluate 27^{2/3}", options: ["9", "18", "3", "81"], correct: 0, explanation: "27^{1/3}=3, then 3²=9." }
+    ];
+    // ensure all 40 questions exist (already 40)
+    if(questions.length !== 40) console.warn("question count mismatch", questions.length);
+    
+    // state management
+    let userAnswers = new Array(40).fill(null);   // store chosen option index (0-3)
+    let answerStatus = new Array(40).fill(false); // whether answered (for visual)
+    let currentIndex = 0;   // 0-indexed
+    
+    // references
+    const questionGrid = document.getElementById("questionGrid");
+    const questionArea = document.getElementById("questionArea");
+    
+    // Build grid of question numbers
+    function buildGrid() {
+        questionGrid.innerHTML = "";
+        for(let i = 0; i < questions.length; i++) {
+            const btn = document.createElement("button");
+            btn.textContent = (i+1);
+            btn.classList.add("q-btn");
+            if(userAnswers[i] !== null) btn.classList.add("answered");
+            if(i === currentIndex) btn.classList.add("active");
+            btn.addEventListener("click", () => {
+                currentIndex = i;
+                renderCurrentQuestion();
+                updateGridActiveStyles();
+            });
+            questionGrid.appendChild(btn);
+        }
+    }
+    
+    function updateGridActiveStyles() {
+        const allBtns = document.querySelectorAll(".q-btn");
+        allBtns.forEach((btn, idx) => {
+            btn.classList.remove("active");
+            if(idx === currentIndex) btn.classList.add("active");
+            if(userAnswers[idx] !== null) btn.classList.add("answered");
+            else btn.classList.remove("answered");
+        });
+    }
+    
+    // render current question with options, correction if answered
+    function renderCurrentQuestion() {
+        const q = questions[currentIndex];
+        const selectedIdx = userAnswers[currentIndex];
+        const isAnswered = (selectedIdx !== null);
+        
+        let optionsHtml = "";
+        q.options.forEach((opt, optIdx) => {
+            const checkedAttr = (selectedIdx === optIdx) ? "checked" : "";
+            optionsHtml += `
+                <div class="option" data-opt-index="${optIdx}">
+                    <input type="radio" name="questionOption" value="${optIdx}" id="opt_${optIdx}" ${checkedAttr}>
+                    <label for="opt_${optIdx}">${String.fromCharCode(97+optIdx)}. ${opt}</label>
+                </div>
+            `;
+        });
+        
+        let correctionHtml = "";
+        if(isAnswered) {
+            const isCorrect = (selectedIdx === q.correct);
+            const correctLetter = String.fromCharCode(97+q.correct);
+            correctionHtml = `
+                <div class="correction-box">
+                    <strong>💡 Correction:</strong> ${q.explanation}<br>
+                    <span style="color: ${isCorrect ? '#0f7b3a' : '#b91c1c'}; font-weight:bold;">
+                        ${isCorrect ? "✅ Correct!" : "❌ Incorrect"} Right answer: ${correctLetter}. ${q.options[q.correct]}
+                    </span>
+                </div>
+            `;
+        } else {
+            correctionHtml = `<div class="correction-box" style="background:#f1f5f9; border-left-color:#94a3b8;"><strong>📘 Not yet answered</strong> — select an option and correction will appear.</div>`;
+        }
+        
+        const html = `
+            <div>
+                <div class="question-text">
+                    <span style="font-weight:700;">Q${currentIndex+1}.</span> ${q.text}
+                </div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+                ${correctionHtml}
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="prevBtn" ${currentIndex===0 ? 'disabled style="opacity:0.5;"' : ''}>◀ Previous</button>
+                    <button class="nav-btn" id="nextBtn" ${currentIndex===questions.length-1 ? 'disabled style="opacity:0.5;"' : ''}>Next ▶</button>
+                    <button class="submit-btn" id="submitQuizBtn">🏆 Submit & Score Sheet</button>
+                </div>
+            </div>
+        `;
+        questionArea.innerHTML = html;
+        
+        // attach event listeners for radio buttons
+        const radioInputs = document.querySelectorAll('input[name="questionOption"]');
+        radioInputs.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const selectedVal = parseInt(e.target.value);
+                // store answer
+                userAnswers[currentIndex] = selectedVal;
+                // re-render to show correction and keep UI consistent
+                renderCurrentQuestion();
+                updateGridActiveStyles();
+                // update grid answer badge
+                const gridBtns = document.querySelectorAll(".q-btn");
+                if(gridBtns[currentIndex]) gridBtns[currentIndex].classList.add("answered");
+            });
+        });
+        
+        // prev/next listeners
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        if(prevBtn) prevBtn.addEventListener("click", () => {
+            if(currentIndex > 0) {
+                currentIndex--;
+                renderCurrentQuestion();
+                updateGridActiveStyles();
+            }
+        });
+        if(nextBtn) nextBtn.addEventListener("click", () => {
+            if(currentIndex < questions.length-1) {
+                currentIndex++;
+                renderCurrentQuestion();
+                updateGridActiveStyles();
+            }
+        });
+        
+        const submitBtn = document.getElementById("submitQuizBtn");
+        if(submitBtn) submitBtn.addEventListener("click", showFinalScoreSheet);
+    }
+    
+    // comprehensive score sheet
+    function showFinalScoreSheet() {
+        let totalCorrect = 0;
+        const detailedResults = [];
+        for(let i=0; i<questions.length; i++) {
+            const userChoice = userAnswers[i];
+            const isCorrect = (userChoice !== null && userChoice === questions[i].correct);
+            if(isCorrect) totalCorrect++;
+            detailedResults.push({
+                number: i+1,
+                userAnswer: userChoice !== null ? String.fromCharCode(97+userChoice) + ": " + questions[i].options[userChoice] : "Not answered",
+                correctAnswer: String.fromCharCode(97+questions[i].correct) + ": " + questions[i].options[questions[i].correct],
+                isCorrect: isCorrect,
+                explanation: questions[i].explanation,
+                text: questions[i].text
+            });
+        }
+        const percentage = ((totalCorrect / 40) * 100).toFixed(1);
+        let scoreHtml = `<div class="score-sheet" id="scoreSheetPanel">
+            <h2>📊 Comprehensive Score Sheet</h2>
+            <div class="score-details">✅ Total Score: ${totalCorrect} / 40 (${percentage}%)</div>
+            <div style="margin: 1rem 0; text-align: left; max-height: 400px; overflow-y: auto; border-top: 1px solid #cbd5e1; padding-top: 1rem;">
+                <table style="width:100%; border-collapse: collapse; font-size:0.85rem;">
+                    <thead><tr style="background:#e2e8f0;"><th>#</th><th>Question Preview</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr></thead>
+                    <tbody>`;
+        detailedResults.forEach(res => {
+            scoreHtml += `<tr style="border-bottom:1px solid #d1d5db;">
+                <td style="padding:6px;">${res.number}</td>
+                <td style="padding:6px;">${res.text.substring(0, 70)}${res.text.length>70?'…':''}</td>
+                <td style="padding:6px; color:${res.isCorrect?'#15803d':'#b91c1c'}">${res.userAnswer}</td>
+                <td style="padding:6px;">${res.correctAnswer}</td>
+                <td style="padding:6px;">${res.isCorrect ? '✓' : '✗'}</td>
+            </tr>`;
+        });
+        scoreHtml += `</tbody></table></div>
+            <button id="closeScoreBtn" style="margin-top: 15px; background:#1e2a5e; color:white; border:none; padding:8px 24px; border-radius:40px; cursor:pointer;">Close Score Sheet</button>
+        </div>`;
+        
+        // Append score sheet to question area or container? we replace question area content but preserve navigation? Better show modal-ish inline
+        const mainArea = document.querySelector(".question-area");
+        const originalContent = mainArea.innerHTML;
+        mainArea.innerHTML = scoreHtml;
+        const closeBtn = document.getElementById("closeScoreBtn");
+        if(closeBtn) {
+            closeBtn.addEventListener("click", () => {
+                mainArea.innerHTML = originalContent;
+                // re-bind after returning? we need to recover render.
+                renderCurrentQuestion();
+                updateGridActiveStyles();
+            });
+        }
+        // also grid still visible; user can reopen later? but it's fine.
+    }
+    
+    // initial rendering
+    buildGrid();
+    renderCurrentQuestion();
+</script>
+</body>
+</html>
